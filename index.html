@@ -4199,6 +4199,25 @@ article:focus,h1:focus{outline:none}
   .branded-board article.outfit.person-view:has(>.wear-controls .ask-look) > .actions {margin-top:10px}
 }
 
+/* Keep look paging optically balanced and action surfaces on the paper palette. */
+.branded-board article.outfit .suggestions {grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.branded-board article.outfit .look-position button {display:grid;place-items:center;font-size:0}
+.branded-board article.outfit .look-position button::before {content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(135deg)}
+.branded-board article.outfit .look-position button:last-child::before {transform:rotate(-45deg)}
+.branded-board article.outfit .edit-menu :is(.inline-request input,.add-to-look,.compare-slots button) {background:var(--layout-art);color:var(--layout-ink)}
+
+/* Warm surfaces throughout Layout; do not recolor garment art or the color picker. */
+.branded-board article :is(.sheet,.style-origin,.fit-viewer,.category-options,.field-options,.closet-shortcuts,.look-before,.swap-rail,.swap-proof,.piece-edit-screen) {
+  background-color:var(--layout-paper);
+}
+.branded-board article :is(.upload-action,.capture-view small,.camera-library,.capture-actions button:not(.capture-shutter),.picker .accessory-mode select,.piece-editor :is(input:not([type=range]),select,textarea),.piece-editor .category-choice,.outfit .model-pieces button,.outfit .look-grid button,.outfit .keep-grid button,.recent-list summary .session-preview,.discovery-focus :is(svg,img),.pair-picker svg,.outfit .angle-strip:not(.fit-angles) button svg) {
+  background-color:var(--layout-art);
+}
+.branded-board article :is(.outfit .look-grid [aria-current=true],.outfit .keep-grid [aria-pressed=true],.piece-editor .material-choices [aria-pressed=true],.picker .rack .tile.sel .pic) {
+  background-color:var(--layout-selection);
+}
+.branded-board article :is(.photo-grid button[aria-pressed=true],.outfit .keep-grid [aria-pressed=true],.outfit .pieces .kept)::after {background-color:var(--layout-paper)}
+
 </style><div class="board">
 <header><div><h1>Wireframe</h1><span id="board-description">Choose a flow or open a screen below.</span></div>
 <a id="back" href="#wireframe">‹ All screens</a></header>
