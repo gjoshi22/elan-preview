@@ -2730,6 +2730,14 @@ article.keyboard-open .piece-edit-identity {display:none}
 .shade-hue::-webkit-slider-thumb {appearance:none;width:20px;height:20px;border-radius:50%;border:3px solid white;background:transparent;box-shadow:0 1px 5px #0007}
 
 .shade-plane.sampling::before {content:'';position:absolute;z-index:1;left:clamp(12px,var(--x),100% - 12px);top:var(--y);transform:translate(-50%,-68px);width:40px;height:40px;border:3px solid #fff;border-radius:50%;background:var(--shade);box-shadow:0 3px 10px #0003;pointer-events:none}
+
+/* Reuse Review's color picker for an existing piece. */
+.piece-editor .detail-color-fields .upload-color-row {display:grid;grid-template-columns:minmax(0,1fr) 44px;border-bottom:var(--line)}
+.piece-editor .detail-color-fields .upload-color-row > label {display:flex;align-items:center;gap:12px;margin:0;min-width:0}
+.piece-editor .detail-color-fields .upload-color-row > label span {flex:none}
+.piece-editor .detail-color-fields .upload-color-row > label input {margin:0;min-width:0;border:0;background:transparent}
+.piece-editor .detail-color-fields .shade-fine input[type=range] {border:0;margin:0;padding:0;min-height:0}
+.piece-editor .detail-color-fields .shade-fine input.shade-hue {height:44px;min-height:44px}
 /* Compact Closet header action, with a full-height touch target. */
 article>section>.btn.add-photos{
   box-sizing:border-box;min-height:44px;padding-inline:9px;gap:5px;font-size:14px;
@@ -11863,7 +11871,10 @@ function mountUpload(root,pieces,route,reviewBatch) {
       if(key==='notes') input.rows=2;
       else input.enterKeyHint=compact&&key==='material'?'done':'next';
       const line=field(label,input);
-      if(key==='color') {
+      if(key==='color') mountColorPicker(input,line);
+    }
+  }
+  function mountColorPicker(input,line) {
         input.placeholder='Any shade or #hex';
         const caption=input.previousElementSibling;
         const row=document.createElement('div');
@@ -11979,7 +11990,7 @@ function mountUpload(root,pieces,route,reviewBatch) {
           revealPicker();
         };
         function revealPicker() {
-          const scroller=row.closest('.draft-editor,.upload-list');
+          const scroller=row.closest('.draft-editor,.upload-list,.piece-editor');
           if(scroller) {
             const bottom=scroller.getBoundingClientRect().bottom-(scroller.querySelector(':scope > .btn')?.offsetHeight||0);
             scroller.scrollTop+=Math.max(0,row.getBoundingClientRect().bottom-bottom);
@@ -11987,8 +11998,6 @@ function mountUpload(root,pieces,route,reviewBatch) {
         };
         input.addEventListener('input',preview);
         preview();
-      }
-    }
   }
   function editDraft(host,index,trigger,previous,apply) {
     const form=document.createElement('form');
@@ -12378,34 +12387,16 @@ function mountUpload(root,pieces,route,reviewBatch) {
       }
       if(field==='material') materialPicker(control,submit);
       else if(field==='color') {
-        const help=document.createElement('small');
-        help.textContent='Choose a swatch or type any shade name or hex code.';
-        control.before(help);
-        const choices=document.createElement('div');
-        choices.className='piece-suggestions '+field+'-choices';
-        choices.setAttribute('role','group');
-        choices.setAttribute('aria-label',label+' suggestions');
-        for(const value of palette.keys()) {
-          const choice=document.createElement('button');
-          choice.type='button';
-          choice.setAttribute('aria-label',value);
-          choice.title=value;
-          choice.style.setProperty('--swatch',palette.get(value));
-          choice.onclick=()=>{
-            control.value=value;
-            control.oninput();
-          };
-          choices.append(choice);
-        }
-        control.oninput=()=>{
-          const value=control.value.trim().toLowerCase();
-          showSwatch(help,value);
-          for(const choice of choices.children) {
-            choice.setAttribute('aria-pressed',value===(choice.title||choice.textContent).toLowerCase());
-          }
-        };
-        control.oninput();
-        submit.before(choices);
+        const fields=document.createElement('div');
+        fields.className='upload-fields detail-color-fields';
+        const line=document.createElement('label');
+        const caption=document.createElement('span');
+        caption.textContent='Color';
+        control.replaceWith(fields);
+        line.append(caption,control);
+        fields.append(line);
+        mountColorPicker(control,line);
+        fields.querySelector('.upload-color-toggle').click();
       }
       form.onsubmit=event=>{
         event.preventDefault();
