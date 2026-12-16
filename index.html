@@ -11547,27 +11547,10 @@ function mountUpload(root,pieces,route,reviewBatch) {
   const catalog=[...closet.children].map((tile,index)=>({tile,group:pieces[index].group}));
   const layoutCatalog=storyboardScope(root)==='layout';
   const pending=new Map();
-  // Resume a Closet review without carrying a styling callback into a new flow.
-  const resume=document.createElement('button');
-  resume.className='row resume-intake';
-  resume.hidden=true;
-  find('#add .sheet section').after(resume);
+  // Keep drafts for an immediate Back to capture or Photos, but do not show
+  // a persistent resume action after leaving review.
   let intake,reviewSnapshot;
-  function rememberIntake(drafts) {
-    intake=drafts;
-    resume.hidden=!intake?.size;
-    if(!resume.hidden) {
-      resume.textContent='Resume review · '+intake.size+(intake.size===1?' photo':' photos');
-      resume.setAttribute('aria-label',resume.textContent);
-    }
-  }
-  resume.onclick=()=>{
-    if(!intake?.size) return;
-    pending.clear();
-    for(const [index,draft] of intake) pending.set(index,{...draft,extra:{...draft.extra}});
-    review('upload',[...intake.keys()],'add');
-    location.hash=route('upload');
-  };
+  function rememberIntake(drafts) {intake=drafts}
   window.addEventListener('hashchange',event=>{
     const from=new URL(event.oldURL).hash, to=new URL(event.newURL).hash;
     if(from===route('camera')&&cameraReturn==='add'&&to!==route('upload')&&cameraQueue.length) {
