@@ -14303,6 +14303,22 @@ function watchKeyboard(root) {
     if(viewport.scale!==1||innerHeight-viewport.height<100) return reset();
     // Keep the layout stable between blur and the click on Save.
     if(!host||!host.getClientRects().length) return;
+    // On tablet/desktop the phone is a preview inside a scrolling page, not
+    // the viewport itself. Shrinking it distorts the entire simulated screen.
+    if(storyboardScope(root)==='layout'&&matchMedia('(min-width:481px)').matches) {
+      reset();
+      const pane=input.closest('.upload-list,.sheet,.piece-edit-fields,.piece-content,.look-content');
+      if(pane&&pane.scrollHeight>pane.clientHeight) {
+        const area=pane.getBoundingClientRect(),field=input.getBoundingClientRect();
+        if(field.bottom>area.bottom-12) pane.scrollTop+=field.bottom-area.bottom+12;
+        else if(field.top<area.top+12) pane.scrollTop+=field.top-area.top-12;
+      }
+      const field=input.getBoundingClientRect();
+      const bottom=viewport.offsetTop+viewport.height-16;
+      if(field.bottom>bottom) window.scrollBy(0,field.bottom-bottom);
+      else if(field.top<viewport.offsetTop+16) window.scrollBy(0,field.top-viewport.offsetTop-16);
+      return;
+    }
     if(phone!==host) {reset();phone=host}
     const top=Math.max(0,phone.getBoundingClientRect().top-viewport.offsetTop);
     const height=Math.floor(viewport.height-top-6);
