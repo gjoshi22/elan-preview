@@ -4218,6 +4218,10 @@ article:focus,h1:focus{outline:none}
 }
 .branded-board article :is(.photo-grid button[aria-pressed=true],.outfit .keep-grid [aria-pressed=true],.outfit .pieces .kept)::after {background-color:var(--layout-paper)}
 
+/* Material choices use the same warm selected state as the rest of Layout. */
+.branded-board article .piece-editor .material-choices button {background:transparent;border-color:var(--layout-rule);color:var(--layout-ink)}
+.branded-board article .piece-editor .material-choices button[aria-pressed=true] {background:var(--layout-selection);border-color:var(--layout-primary)}
+
 </style><div class="board">
 <header><div><h1>Wireframe</h1><span id="board-description">Choose a flow or open a screen below.</span></div>
 <a id="back" href="#wireframe">‹ All screens</a></header>
